@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Live — Be Healthy | Diciembre 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --pri:#14532D;--pri-mid:#166534;--pri-light:#1F7A45;
+  --acc:#A3E635;--acc-dark:#4D7C0F;--acc-soft:#ECFCCB;
+  --ink:#0F1A12;--white:#FFFFFF;
+  --g100:#F5F8F2;--g200:#E3E9DE;--g400:#8A968C;--g600:#4F5B52;
+  --good:#16A34A;--bad:#D85A30;--warn:#D97706;
+  --radius:10px;--shadow:0 2px 12px rgba(20,83,45,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Barlow',sans-serif;background:var(--g100);color:var(--ink);min-height:100vh}
+.header{background:var(--pri);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:72px;border-bottom:3px solid var(--acc)}
+.header-logo{display:flex;align-items:center;gap:14px}
+.logo-mark{width:46px;height:46px;border-radius:10px;background:var(--acc);color:var(--pri);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;letter-spacing:.02em}
+.header-brand .name{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--acc);letter-spacing:.05em;line-height:1.1}
+.header-brand .sub{font-size:12px;color:rgba(255,255,255,.6);letter-spacing:.05em}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hbadge{border-radius:20px;font-size:11px;font-weight:600;padding:5px 12px;font-family:inherit}
+.hbadge-acc{background:rgba(163,230,53,.15);border:1px solid rgba(163,230,53,.4);color:var(--acc)}
+.hbadge-gray{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7)}
+.hbtn{cursor:pointer;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff}
+.hbtn:hover{background:rgba(163,230,53,.2);border-color:var(--acc)}
+.last-updated{font-size:11px;color:rgba(255,255,255,.6);display:flex;align-items:center;gap:6px}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--acc);display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+#loading-screen{position:fixed;inset:0;background:var(--pri);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:16px}
+.loader-logo{font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;color:var(--acc);letter-spacing:.06em}
+.loader-sub{font-size:13px;color:rgba(255,255,255,.6)}
+.spinner{width:36px;height:36px;border:3px solid rgba(163,230,53,.2);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-box{background:rgba(216,90,48,.15);border:1px solid rgba(216,90,48,.35);border-radius:8px;padding:14px 20px;color:#f4b59a;font-size:13px;max-width:480px;text-align:center;display:none;line-height:1.5}
+
+.page{max-width:1300px;margin:0 auto;padding:24px 24px 60px}
+.tabs-nav{display:flex;border-bottom:2px solid var(--g200);margin-bottom:24px;overflow-x:auto;scrollbar-width:none}
+.tabs-nav::-webkit-scrollbar{display:none}
+.tab-btn{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:10px 22px;border:none;background:none;cursor:pointer;color:var(--g400);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab-btn.active{color:var(--pri);border-bottom-color:var(--acc-dark)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.section-label{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--acc-dark);text-transform:uppercase;letter-spacing:.1em;margin:4px 0 12px;display:flex;align-items:center;gap:8px}
+.section-label::before{content:'';display:inline-block;width:3px;height:14px;background:var(--acc-dark);border-radius:2px}
+.note{font-size:12px;color:var(--g400);margin:-4px 0 14px}
+
+.winners-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.winner-card{background:var(--pri);border:1px solid var(--pri-light);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
+.winner-card::before{content:'';position:absolute;top:-24px;right:-24px;width:110px;height:110px;border-radius:50%;background:rgba(163,230,53,.08)}
+.winner-crown{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--acc);margin-bottom:10px}
+.winner-name{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:6px;line-height:1.1;word-break:break-all}
+.winner-metric{font-size:22px;font-weight:700;color:var(--acc);line-height:1;margin-bottom:4px}
+.winner-label{font-size:12px;color:rgba(255,255,255,.55)}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.kpi-grid.auto{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpi-card{background:var(--white);border:1px solid var(--g200);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.kpi-card.accent{background:var(--pri);border-color:var(--pri-light)}
+.kpi-label{font-size:11px;font-weight:600;color:var(--g400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.kpi-card.accent .kpi-label{color:rgba(255,255,255,.55)}
+.kpi-value{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;color:var(--pri);line-height:1}
+.kpi-card.accent .kpi-value{color:var(--acc)}
+.kpi-sub{font-size:11px;color:var(--g400);margin-top:5px}
+.kpi-card.accent .kpi-sub{color:rgba(255,255,255,.5)}
+
+.filters-bar{background:var(--white);border:1px solid var(--g200);border-radius:var(--radius);padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px;box-shadow:var(--shadow)}
+.filter-label{font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.07em}
+.filter-select{font-family:'Barlow',sans-serif;font-size:13px;font-weight:500;padding:5px 10px;border-radius:6px;border:1.5px solid var(--g200);background:var(--g100);color:var(--ink);cursor:pointer}
+.filter-select:focus{outline:none;border-color:var(--acc-dark)}
+.alert-pill{margin-left:auto;background:#FCEBEB;border:1px solid #f5c6c6;border-radius:8px;padding:5px 12px;font-size:12px;color:#A32D2D;font-weight:600;display:none}
+
+.charts-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.chart-card,.chart-full{background:var(--white);border:1px solid var(--g200);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.chart-full{margin-bottom:14px}
+.chart-card h3,.chart-full h3,.table-card h3{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+
+.table-card{background:var(--white);border:1px solid var(--g200);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);overflow-x:auto;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:7px 10px;color:var(--g600);border-bottom:2px solid var(--g200);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--g200);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.total-row td{background:var(--pri);color:var(--acc);font-weight:700}
+td.ad-name{font-size:11px;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+.muted{color:var(--g400)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.pill{font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;display:inline-block}
+.roas-good{background:rgba(22,163,74,.12);color:#166534}
+.roas-bad{background:rgba(216,90,48,.12);color:#A3421F}
+.ticket-pill{background:var(--acc-soft);color:var(--acc-dark)}
+.tag-sr{font-size:10px;color:var(--g400);margin-left:6px}
+.estado-on{color:var(--good);font-weight:600;font-size:11px}
+.estado-off{color:var(--g400);font-size:11px}
+.ver-link{color:var(--pri-light);font-weight:600;font-size:11px;text-decoration:none;border-bottom:1px dashed var(--pri-light)}
+.ver-link:hover{color:var(--acc-dark)}
+.empty{padding:28px;text-align:center;color:var(--g400);font-size:13px}
+
+.slider-box{background:#fff;border:1px solid var(--g200);border-radius:10px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+.slider-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.slider-head{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;font-weight:600}
+.slider-head span{font-size:18px;font-weight:700;color:var(--acc-dark)}
+input[type=range]{width:100%;accent-color:var(--pri-light)}
+
+@media (max-width:900px){.col-hide-tablet{display:none}}
+@media (max-width:768px){
+  .header{padding:10px 16px;height:auto;flex-wrap:wrap;gap:8px}
+  .logo-mark{width:38px;height:38px;font-size:16px}
+  .header-brand .name{font-size:17px}
+  .header-brand .sub{font-size:10px}
+  .hbadge{font-size:10px;padding:4px 9px}
+  .page{padding:12px 12px 40px}
+  .tab-btn{font-size:12px;padding:8px 14px}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .kpi-value{font-size:20px}
+  .winners-row,.charts-2col,.slider-grid{grid-template-columns:1fr;gap:10px}
+  th,td{padding:6px 8px;font-size:11px}
+  table{min-width:560px}
+  .filters-bar{flex-direction:column;align-items:stretch;gap:8px}
+  .alert-pill{margin-left:0}
+}
+@media (max-width:600px){.col-hide-mobile{display:none}}
+</style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loader-logo">BE HEALTHY</div>
+  <div class="spinner"></div>
+  <div class="loader-sub" id="load-msg">Conectando con Google Sheets...</div>
+  <div class="error-box" id="error-box"></div>
+</div>
+
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-mark">BH</div>
+    <div class="header-brand">
+      <div class="name">BE HEALTHY</div>
+      <div class="sub">Dashboard Live · 01 – 31 Dic 2026</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="hbadge hbadge-gray">Meta Ads</span>
+    <span class="hbadge hbadge-acc">Dic 2026</span>
+    <button class="hbadge hbtn" onclick="recargar(false)" title="Volver a leer el Google Sheets">↻ Actualizar</button>
+    <button class="hbadge hbtn" onclick="recargar(true)" title="Bajar el gasto de Meta ahora y luego actualizar (tarda unos segundos)">⚡ Traer gasto de Meta</button>
+    <span class="last-updated"><span class="dot-live"></span><span id="last-upd-txt">Cargando...</span></span>
+  </div>
+</header>
+
+<div class="page" id="main-page" style="display:none">
+
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab('dashboard',this)">Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('canal',this)">Por canal</button>
+    <button class="tab-btn" onclick="switchTab('anuncios',this)">Anuncios</button>
+    <button class="tab-btn" onclick="switchTab('top5',this)">Top 5</button>
+    <button class="tab-btn" onclick="switchTab('resumen',this)">Resumen del mes</button>
+    <button class="tab-btn" onclick="switchTab('proyeccion',this)">Proyección</button>
+    <button class="tab-btn" onclick="switchTab('presupuesto',this)">Presupuesto</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="tab-pane active">
+    <div class="winners-row" id="winners-row"></div>
+    <div class="section-label">Ventas del período</div>
+    <div class="kpi-grid" id="kpi-ventas"></div>
+    <div class="section-label">Meta Ads — en vivo</div>
+    <div class="kpi-grid auto" id="kpi-ads"></div>
+    <div class="charts-2col">
+      <div class="chart-card">
+        <h3>Inversión por cuenta publicitaria (S/)</h3>
+        <div style="position:relative;height:220px"><canvas id="ch-cuentas"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Facturación por producto (S/)</h3>
+        <div style="position:relative;height:220px"><canvas id="ch-productos"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-full">
+      <h3>Facturación por día y acumulada</h3>
+      <div style="position:relative;height:240px"><canvas id="ch-timeline"></canvas></div>
+    </div>
+    <div class="section-label">Resumen por canal de venta</div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Canal</th><th>Vendedor</th><th>Ventas</th><th>Facturación</th><th>Inversión</th><th>Mensajes</th><th>ROAS</th><th>Costo/venta</th><th>Tasa de cierre</th><th>Última venta</th></tr></thead>
+        <tbody id="tbl-canales"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- POR CANAL -->
+  <div id="tab-canal" class="tab-pane">
+    <div class="filters-bar">
+      <span class="filter-label">Canal</span>
+      <select class="filter-select" id="sel-canal" onchange="renderCanal()"><option value="todos">Todos</option></select>
+      <span class="filter-label">Producto</span>
+      <select class="filter-select" id="sel-producto" onchange="renderCanal()"><option value="todos">Todos</option></select>
+    </div>
+    <div class="section-label" id="canal-label">Resumen filtrado</div>
+    <div class="kpi-grid" id="canal-kpi"></div>
+    <div class="chart-full">
+      <h3>Facturación por producto</h3>
+      <div style="position:relative;height:230px"><canvas id="ch-canal-prod"></canvas></div>
+    </div>
+    <div class="section-label">Ventas registradas</div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Fecha</th><th>Canal</th><th>Vendedor</th><th>Producto</th><th>Anuncio</th><th>Monto</th><th class="col-hide-mobile">Medio</th><th class="col-hide-tablet">Obs.</th></tr></thead>
+        <tbody id="tbl-ventas"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ANUNCIOS -->
+  <div id="tab-anuncios" class="tab-pane">
+    <div class="filters-bar">
+      <span class="filter-label">Estado</span>
+      <select class="filter-select" id="sel-estado" onchange="renderAnuncios()">
+        <option value="todos">Todos</option>
+        <option value="Prendido">✅ Prendidos</option>
+        <option value="Apagado">⏸ Apagados</option>
+        <option value="prendido_cero">🚨 Prendidos sin ventas</option>
+        <option value="sin_registrar">📝 Con gasto, sin registrar</option>
+      </select>
+      <span class="filter-label">Producto</span>
+      <select class="filter-select" id="sel-prod-anuncio" onchange="renderAnuncios()"><option value="todos">Todos</option></select>
+      <span class="filter-label">Canal</span>
+      <select class="filter-select" id="sel-canal-anuncio" onchange="renderAnuncios()"><option value="todos">Todos</option></select>
+      <span class="filter-label">Cuenta</span>
+      <select class="filter-select" id="sel-cuenta-anuncio" onchange="renderAnuncios()"><option value="todos">Todas</option></select>
+      <div class="alert-pill" id="alerta-prendido-cero"></div>
+    </div>
+    <div class="section-label">
+      <span>Rendimiento por anuncio</span>
+      <span id="anuncios-count" style="margin-left:auto;font-size:12px;font-weight:500;color:var(--g400);letter-spacing:0;text-transform:none"></span>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead><tr>
+          <th>Anuncio</th><th class="col-hide-mobile">Cuenta</th><th class="col-hide-tablet">Producto</th><th class="col-hide-tablet">Formato</th><th class="col-hide-mobile">Canal</th>
+          <th>Ventas</th><th>Ingresos</th><th>Gasto</th><th class="col-hide-mobile">Mensajes</th><th>C/MSJ</th><th>ROAS</th><th class="col-hide-tablet">Costo/venta</th><th class="col-hide-tablet">Hook</th><th class="col-hide-tablet">Última venta</th><th class="col-hide-mobile">Estado</th><th>Ver</th>
+        </tr></thead>
+        <tbody id="tbl-anuncios"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TOP 5 -->
+  <div id="tab-top5" class="tab-pane">
+    <div class="section-label">Top 5 anuncios por canal (por facturación)</div>
+    <div id="top5-wrap"></div>
+  </div>
+
+  <!-- RESUMEN -->
+  <div id="tab-resumen" class="tab-pane"><div id="resumen-content"></div></div>
+
+  <!-- PROYECCIÓN -->
+  <div id="tab-proyeccion" class="tab-pane">
+    <div class="slider-box">
+      <div class="section-label">Ajusta los parámetros</div>
+      <div class="slider-grid">
+        <div>
+          <div class="slider-head">Mejora en tasa de cierre <span id="proj-conv-out">+0.50 pp</span></div>
+          <input type="range" id="proj-conv" min="0" max="5" step="0.1" value="0.5" oninput="renderProyeccion()">
+        </div>
+        <div>
+          <div class="slider-head">Reducción costo por mensaje <span id="proj-cpm-out">-S/ 0.50</span></div>
+          <input type="range" id="proj-cpm" min="0" max="3" step="0.1" value="0.5" oninput="renderProyeccion()">
+        </div>
+      </div>
+    </div>
+    <div id="proyeccion-content"></div>
+  </div>
+
+  <!-- PRESUPUESTO -->
+  <div id="tab-presupuesto" class="tab-pane"><div id="presupuesto-content"></div></div>
+
+</div>
+
+<script>
+// ══════════════════ CONFIGURACIÓN ══════════════════
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx0rLLXCOTEuIV_i0tFpZmOvI2vsXFQm4stbGCr-Hj9LjiZTWbqhwdNOXjU2iJR6Get/exec';
+const ROAS_META = 2.5;                       // verde desde este ROAS
+const CUENTAS_META = ['BH Ventas Menor', 'BH Distribuidores', 'BH Perú']; // igual que en Código.gs
+// Canales de venta: el código va al final del nombre del anuncio (ej. ..._V2)
+const CANALES = {
+  'V2': { vendedor: 'Naty', color: '#16A34A' },
+  // 'V3': { vendedor: 'Nombre', color: '#0EA5E9' },  ← así se agrega un canal nuevo
+};
+const SIN_CANAL = 'Sin canal';
+const COLOR_SIN = '#9CA3AF';
+const PALETA = ['#166534', '#84CC16', '#0EA5E9', '#F59E0B', '#8B5CF6', '#EC4899', '#14B8A6'];
+const PERIODO = { inicio: '2026-12-01', fin: '2026-12-31' };
+
+// ══════════════════ ESTADO ══════════════════
+let D = { ventas: [], ads: [], gasto: [], ppto: [], notaGasto: '', notaPpto: '', generado: '' };
+let charts = {};
+
+// ══════════════════ UTILIDADES ══════════════════
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s == null ? '' : s).trim().toLowerCase();
+function num(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  let s = String(v == null ? '' : v).replace(/[^\d,.\-]/g, '');
+  if (!s) return 0;
+  if (s.includes(',') && s.includes('.')) {
+    s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  } else if (s.includes(',')) s = s.replace(',', '.');
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+const fmt = (n, d = 0) => (+n || 0).toLocaleString('es-PE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const S = (n, d = 0) => 'S/ ' + fmt(n, d);
+const pct = (n, d = 1) => fmt(n, d) + '%';
+function parseFecha(f) {
+  const p = String(f || '').split('/');
+  if (p.length === 3) return new Date(+p[2], +p[1] - 1, +p[0]);
+  const d = new Date(f); return isNaN(d) ? null : d;
+}
+function dc(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+function roasPill(r) {
+  if (r === null || r === undefined || !isFinite(r)) return '<span class="muted">—</span>';
+  return `<span class="pill ${r >= ROAS_META ? 'roas-good' : 'roas-bad'}">${fmt(r, 2)}x</span>`;
+}
+function hookTxt(h) {
+  if (!h) return '<span class="muted">—</span>';
+  const st = h >= 25 ? 'color:var(--good);font-weight:700' : h >= 15 ? 'color:var(--warn);font-weight:600' : 'color:var(--bad)';
+  return `<span style="${st}">${fmt(h, 1)}%</span>`;
+}
+
+// Canal de un anuncio/campaña: busca un token tipo V2, V3... (de atrás hacia adelante)
+function canalDe(nombre) {
+  const tokens = String(nombre || '').split(/[\s_\-–—.()]+/).filter(Boolean);
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const t = tokens[i].toUpperCase();
+    if (/^V\d+$/.test(t)) return t;
+  }
+  return SIN_CANAL;
+}
+function canalPorVendedor(v) {
+  const k = Object.keys(CANALES).find(c => norm(CANALES[c].vendedor) === norm(v));
+  return k || SIN_CANAL;
+}
+const vendedorDe = c => (CANALES[c] && CANALES[c].vendedor) || (c === SIN_CANAL ? '—' : '—');
+const colorDe = c => (CANALES[c] && CANALES[c].color) || (c === SIN_CANAL ? COLOR_SIN : PALETA[Object.keys(CANALES).length % PALETA.length]);
+const etiquetaCanal = c => c === SIN_CANAL ? 'Sin canal (marca)' : (CANALES[c] ? `${c} · ${CANALES[c].vendedor}` : c);
+
+// ══════════════════ CARGA ══════════════════
+function setMsg(t) { document.getElementById('load-msg').textContent = t; }
+function showError(msg) {
+  const b = document.getElementById('error-box');
+  b.innerHTML = msg; b.style.display = 'block';
+  document.querySelector('.spinner').style.display = 'none';
+}
+
+async function cargar(sync) {
+  try {
+    setMsg(sync ? 'Bajando el gasto de Meta Ads (puede tardar ~30 s)...' : 'Leyendo Google Sheets...');
+    const url = WEB_APP_URL + '?t=' + Date.now() + (sync ? '&sync=1' : '');
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('El Apps Script respondió con error ' + r.status + '.');
+    let j;
+    try { j = await r.json(); }
+    catch (e) { throw new Error('El Apps Script no devolvió datos. Revisa que el código tenga la función <b>doGet</b> y que la implementación sea una <b>Nueva versión</b> con acceso "Cualquier persona".'); }
+    if (!j.ok) throw new Error('Apps Script: ' + esc(j.error || 'error desconocido'));
+    procesar(j);
+    document.getElementById('last-upd-txt').textContent = 'Datos: ' + (j.generado || new Date().toLocaleString('es-PE'));
+    document.getElementById('loading-screen').style.display = 'none';
+    document.getElementById('main-page').style.display = 'block';
+    if (j.syncError) alert('No se pudo bajar el gasto de Meta: ' + j.syncError + '\nSe muestran los últimos datos guardados.');
+    poblarFiltros();
+    renderDashboard();
+    const activa = document.querySelector('.tab-btn.active');
+    if (activa) activa.click();
+  } catch (e) {
+    showError('⚠️ ' + (e.message || e) + (e instanceof TypeError ? '<br><br>No se pudo conectar con el Apps Script. Revisa la URL y que el acceso sea "Cualquier persona".' : ''));
+  }
+}
+function recargar(sync) {
+  document.getElementById('loading-screen').style.display = 'flex';
+  document.getElementById('error-box').style.display = 'none';
+  document.querySelector('.spinner').style.display = 'block';
+  Object.keys(charts).forEach(dc);
+  cargar(sync);
+}
+
+function procesar(j) {
+  const filas = k => (j[k] && j[k].filas) || [];
+  D.generado = j.generado || '';
+  D.notaGasto = (j.gasto && j.gasto.nota) || '';
+  D.notaPpto = (j.presupuesto && j.presupuesto.nota) || '';
+  const cuentasOk = new Set((j.cuentas && j.cuentas.length ? j.cuentas : CUENTAS_META).map(norm));
+
+  // Ventas
+  D.ventas = filas('ventas').filter(r => r['Fecha'] && num(r['Monto_Venta']) > 0).map(r => {
+    const codigo = String(r['Código_Anuncio'] || '').trim();
+    const vendedor = String(r['Vendedor'] || '').trim();
+    let canal = canalDe(codigo);
+    if (canal === SIN_CANAL) canal = canalPorVendedor(vendedor);
+    return {
+      fecha: String(r['Fecha']), fechaD: parseFecha(r['Fecha']), vendedor, canal, codigo,
+      producto: String(r['Producto'] || '').trim(), monto: num(r['Monto_Venta']),
+      medio: String(r['Canal (WhatsApp/Llamada)'] || ''), obs: String(r['Observaciones'] || '')
+    };
+  });
+
+  // Gasto (solo filas de las cuentas configuradas; descarta el pie de la hoja)
+  D.gasto = filas('gasto').filter(r => cuentasOk.has(norm(r['Cuenta'])) && String(r['Nombre Anuncio'] || '').trim()).map(r => {
+    const imp = num(r['Impresiones']), hook = num(r['Hook Rate (%)']);
+    return {
+      cuenta: String(r['Cuenta']).trim(), anuncio: String(r['Nombre Anuncio']).trim(),
+      conjunto: String(r['Conjunto de Anuncios'] || ''), campana: String(r['Campaña'] || ''),
+      gasto: num(r['Gasto (S/)']), imp, msj: num(r['Mensajes']), v3s: hook / 100 * imp
+    };
+  });
+
+  // Presupuesto
+  D.ppto = filas('presupuesto').filter(r => cuentasOk.has(norm(r['Cuenta'])) && String(r['Campaña'] || '').trim()).map(r => {
+    const campana = String(r['Campaña']).trim();
+    let canal = canalDe(campana);
+    if (canal === SIN_CANAL) canal = canalPorVendedor(r['Vendedor']);
+    return {
+      cuenta: String(r['Cuenta']).trim(), campana, canal, tipo: String(r['Tipo'] || ''),
+      diario: num(r['Ppto Diario (S/)']), total: num(r['Ppto Total (S/)']), restante: num(r['Ppto Restante (S/)']),
+      objetivo: String(r['Conjunto/Objetivo'] || '')
+    };
+  });
+  const campanasActivas = new Set(D.ppto.map(p => norm(p.campana)));
+
+  // Anuncios: unión de hoja Anuncios + ventas + gasto
+  const ads = {};
+  const ad = (codigo) => {
+    const k = norm(codigo);
+    if (!ads[k]) ads[k] = { codigo, producto: '', formato: '', enlace: '', estado: '', registrado: false,
+      ventas: 0, ingresos: 0, ultimaD: null, ultima: '', gasto: 0, msj: 0, imp: 0, v3s: 0, cuentas: new Set(), campanas: new Set(), canalVenta: '' };
+    return ads[k];
+  };
+  filas('anuncios').forEach(r => {
+    const c = String(r['Código_Anuncio'] || '').trim(); if (!c) return;
+    const a = ad(c);
+    a.codigo = c; a.registrado = true;
+    a.producto = String(r['Producto (referencia)'] || '');
+    a.formato = String(r['Formato'] || '');
+    a.enlace = String(r['Enlace_Anuncio (opcional)'] || '');
+    a.estado = String(r['Notas'] || '').trim();
+  });
+  D.ventas.forEach(v => {
+    if (!v.codigo) return;
+    const a = ad(v.codigo);
+    a.ventas++; a.ingresos += v.monto;
+    if (!a.producto) a.producto = v.producto;
+    if (!a.canalVenta) a.canalVenta = v.canal;
+    if (v.fechaD && (!a.ultimaD || v.fechaD > a.ultimaD)) { a.ultimaD = v.fechaD; a.ultima = v.fecha; }
+  });
+  D.gasto.forEach(g => {
+    const a = ad(g.anuncio);
+    a.gasto += g.gasto; a.msj += g.msj; a.imp += g.imp; a.v3s += g.v3s;
+    a.cuentas.add(g.cuenta); if (g.campana) a.campanas.add(g.campana);
+  });
+  D.ads = Object.values(ads).map(a => {
+    let canal = canalDe(a.codigo);
+    if (canal === SIN_CANAL && a.canalVenta) canal = a.canalVenta;
+    let estado = a.estado;
+    if (!/^(prendido|apagado)$/i.test(estado)) {
+      estado = [...a.campanas].some(c => campanasActivas.has(norm(c))) ? 'Prendido' : (a.registrado ? (estado || 'Apagado') : 'Apagado');
+    }
+    estado = /^prendido$/i.test(estado) ? 'Prendido' : 'Apagado';
+    return Object.assign(a, {
+      canal, estado, cuenta: [...a.cuentas].join(', '),
+      hook: a.imp > 0 ? a.v3s / a.imp * 100 : 0,
+      roas: a.gasto > 0 ? a.ingresos / a.gasto : null,
+      producto: a.producto || (a.registrado ? '' : 'Sin registrar')
+    });
+  });
+}
+
+// ══════════════════ AGREGADOS ══════════════════
+function totales() {
+  const fact = D.ventas.reduce((s, v) => s + v.monto, 0);
+  const ventas = D.ventas.length;
+  const gasto = D.gasto.reduce((s, g) => s + g.gasto, 0);
+  const msj = D.gasto.reduce((s, g) => s + g.msj, 0);
+  const imp = D.gasto.reduce((s, g) => s + g.imp, 0);
+  const v3s = D.gasto.reduce((s, g) => s + g.v3s, 0);
+  return { fact, ventas, gasto, msj, imp, hook: imp ? v3s / imp * 100 : 0,
+    ticket: ventas ? fact / ventas : 0, roas: gasto ? fact / gasto : null,
+    cpv: ventas && gasto ? gasto / ventas : null, cpm: msj && gasto ? gasto / msj : null,
+    cierre: msj ? ventas / msj * 100 : null };
+}
+function porCanal() {
+  const m = {};
+  const get = c => m[c] || (m[c] = { canal: c, ventas: 0, fact: 0, gasto: 0, msj: 0, ultimaD: null, ultima: '' });
+  Object.keys(CANALES).forEach(get);
+  D.ventas.forEach(v => {
+    const x = get(v.canal); x.ventas++; x.fact += v.monto;
+    if (v.fechaD && (!x.ultimaD || v.fechaD > x.ultimaD)) { x.ultimaD = v.fechaD; x.ultima = v.fecha; }
+  });
+  D.ads.forEach(a => { if (a.gasto || a.msj) { const x = get(a.canal); x.gasto += a.gasto; x.msj += a.msj; } });
+  return Object.values(m).map(x => Object.assign(x, {
+    roas: x.gasto ? x.fact / x.gasto : null, cpv: x.ventas && x.gasto ? x.gasto / x.ventas : null,
+    cpm: x.msj && x.gasto ? x.gasto / x.msj : null, cierre: x.msj ? x.ventas / x.msj * 100 : null,
+    ticket: x.ventas ? x.fact / x.ventas : 0
+  })).filter(x => x.canal !== SIN_CANAL || x.ventas || x.gasto)
+    .sort((a, b) => (a.canal === SIN_CANAL) - (b.canal === SIN_CANAL) || b.fact - a.fact);
+}
+function porCuenta() {
+  const m = {};
+  CUENTAS_META.forEach(c => m[c] = { cuenta: c, gasto: 0, msj: 0, imp: 0, v3s: 0 });
+  D.gasto.forEach(g => { const x = m[g.cuenta] || (m[g.cuenta] = { cuenta: g.cuenta, gasto: 0, msj: 0, imp: 0, v3s: 0 }); x.gasto += g.gasto; x.msj += g.msj; x.imp += g.imp; x.v3s += g.v3s; });
+  return Object.values(m);
+}
+
+// ══════════════════ FILTROS / TABS ══════════════════
+function llenar(id, valores, etiqueta) {
+  const s = document.getElementById(id);
+  const actual = s.value;
+  s.querySelectorAll('option:not(:first-child)').forEach(o => o.remove());
+  valores.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = etiqueta ? etiqueta(v) : v; s.appendChild(o); });
+  if ([...s.options].some(o => o.value === actual)) s.value = actual;
+}
+function poblarFiltros() {
+  const canales = porCanal().map(c => c.canal);
+  llenar('sel-canal', canales, etiquetaCanal);
+  llenar('sel-canal-anuncio', canales, etiquetaCanal);
+  llenar('sel-producto', [...new Set(D.ventas.map(v => v.producto).filter(Boolean))].sort());
+  llenar('sel-prod-anuncio', [...new Set(D.ads.map(a => a.producto).filter(Boolean))].sort());
+  llenar('sel-cuenta-anuncio', CUENTAS_META);
+}
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  ({ dashboard: renderDashboard, canal: renderCanal, anuncios: renderAnuncios, top5: renderTop5,
+     resumen: renderResumen, proyeccion: renderProyeccion, presupuesto: renderPresupuesto }[id] || (() => {}))();
+}
+const kpiHtml = k => `<div class="kpi-card${k.acc ? ' accent' : ''}"><div class="kpi-label">${k.l}</div><div class="kpi-value"${k.color ? ` style="color:${k.color}"` : ''}>${k.v}</div>${k.s ? `<div class="kpi-sub">${k.s}</div>` : ''}</div>`;
+const roasColor = r => r === null ? '' : (r >= ROAS_META ? 'var(--acc)' : '#F4A98A');
+
+// ══════════════════ DASHBOARD ══════════════════
+function renderDashboard() {
+  const t = totales();
+  const productos = new Set(D.ventas.map(v => v.producto).filter(Boolean)).size;
+
+  // Ganadores
+  const conVentas = D.ads.filter(a => a.ventas > 0);
+  const topFact = [...conVentas].sort((a, b) => b.ingresos - a.ingresos)[0];
+  const topRoas = conVentas.filter(a => a.roas !== null).sort((a, b) => b.roas - a.roas)[0];
+  const w = [];
+  if (topFact) w.push(`<div class="winner-card"><div class="winner-crown">★ Anuncio con más facturación</div><div class="winner-name">${esc(topFact.codigo)}</div><div class="winner-metric">${S(topFact.ingresos)}</div><div class="winner-label">${fmt(topFact.ventas)} ventas · ${etiquetaCanal(topFact.canal)}${topFact.roas !== null ? ' · ROAS ' + fmt(topFact.roas, 2) + 'x' : ''}</div></div>`);
+  if (topRoas) w.push(`<div class="winner-card"><div class="winner-crown">🏆 Mejor ROAS</div><div class="winner-name">${esc(topRoas.codigo)}</div><div class="winner-metric">${fmt(topRoas.roas, 2)}x</div><div class="winner-label">${S(topRoas.ingresos)} facturado con ${S(topRoas.gasto)} de inversión</div></div>`);
+  else if (topFact) w.push(`<div class="winner-card"><div class="winner-crown">🏆 Mejor ROAS</div><div class="winner-name">Esperando gasto de Meta</div><div class="winner-label">Cuando "Gasto Auto" tenga datos, aquí aparece el anuncio más rentable.</div></div>`);
+  document.getElementById('winners-row').innerHTML = w.join('') || '<div class="empty" style="grid-column:1/-1">Aún no hay ventas registradas en el período.</div>';
+
+  document.getElementById('kpi-ventas').innerHTML = [
+    { l: 'Ventas registradas', v: fmt(t.ventas) },
+    { l: 'Facturación total', v: S(t.fact), acc: true },
+    { l: 'Ticket promedio', v: S(t.ticket) },
+    { l: 'Productos vendidos', v: fmt(productos) },
+  ].map(kpiHtml).join('');
+
+  const kAds = document.getElementById('kpi-ads');
+  if (!D.gasto.length) {
+    kAds.innerHTML = `<div class="kpi-card" style="grid-column:1/-1"><div class="kpi-label">Gasto de Meta Ads</div><div class="kpi-value" style="font-size:15px;color:var(--g400)">Aún no hay datos en "Gasto Auto". Pulsa ⚡ Traer gasto de Meta o ejecuta sincronizarMetaAds en el Apps Script.</div></div>`;
+  } else {
+    kAds.innerHTML = [
+      { l: 'Inversión en pauta', v: S(t.gasto, 2), acc: true },
+      { l: 'ROAS general', v: t.roas !== null ? fmt(t.roas, 2) + 'x' : '—', acc: true, color: roasColor(t.roas), s: 'Meta: ' + fmt(ROAS_META, 1) + 'x' },
+      { l: 'Costo por venta', v: t.cpv !== null ? S(t.cpv, 2) : '—', acc: true },
+      { l: 'Mensajes', v: fmt(t.msj) },
+      { l: 'Costo por mensaje', v: t.cpm !== null ? S(t.cpm, 2) : '—' },
+      { l: 'Tasa de cierre', v: t.cierre !== null ? pct(t.cierre, 2) : '—', s: 'ventas ÷ mensajes' },
+    ].map(kpiHtml).join('');
+  }
+
+  // Inversión por cuenta
+  dc('cuentas');
+  const pc = porCuenta();
+  charts.cuentas = new Chart(document.getElementById('ch-cuentas'), { type: 'bar',
+    data: { labels: pc.map(c => c.cuenta), datasets: [{ data: pc.map(c => +c.gasto.toFixed(2)), backgroundColor: PALETA.slice(0, pc.length), borderRadius: 4 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => S(c.raw, 2) } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => 'S/' + v.toLocaleString('es-PE') }, grid: { color: 'rgba(0,0,0,.05)' } }, x: { grid: { display: false } } } } });
+
+  // Facturación por producto
+  dc('productos');
+  const bp = {}; D.ventas.forEach(v => { const p = v.producto || 'Sin producto'; bp[p] = (bp[p] || 0) + v.monto; });
+  const pn = Object.keys(bp).sort((a, b) => bp[b] - bp[a]);
+  charts.productos = new Chart(document.getElementById('ch-productos'), { type: 'bar',
+    data: { labels: pn, datasets: [{ data: pn.map(p => +bp[p].toFixed(2)), backgroundColor: pn.map((_, i) => PALETA[(i + 1) % PALETA.length]), borderRadius: 4 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => S(c.raw, 2) } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => 'S/' + v.toLocaleString('es-PE') }, grid: { color: 'rgba(0,0,0,.05)' } }, x: { grid: { display: false } } } } });
+
+  // Timeline
+  dc('timeline');
+  const bd = {}; D.ventas.forEach(v => { if (v.fechaD) { const k = v.fechaD.getTime(); bd[k] = (bd[k] || 0) + v.monto; } });
+  const dias = Object.keys(bd).map(Number).sort((a, b) => a - b);
+  let acum = 0; const acumD = dias.map(d => (acum += bd[d]));
+  const lbl = dias.map(d => { const x = new Date(d); return String(x.getDate()).padStart(2, '0') + '/' + String(x.getMonth() + 1).padStart(2, '0'); });
+  charts.timeline = new Chart(document.getElementById('ch-timeline'), {
+    data: { labels: lbl, datasets: [
+      { type: 'bar', label: 'Facturación del día', data: dias.map(d => +bd[d].toFixed(2)), backgroundColor: 'rgba(132,204,22,.55)', borderRadius: 4, yAxisID: 'y' },
+      { type: 'line', label: 'Acumulada', data: acumD.map(v => +v.toFixed(2)), borderColor: '#166534', backgroundColor: 'rgba(22,101,52,.08)', tension: .3, fill: true, pointRadius: 3, pointBackgroundColor: '#166534', borderWidth: 2, yAxisID: 'y' }
+    ] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, labels: { boxWidth: 10, font: { size: 11 } } }, tooltip: { callbacks: { label: c => c.dataset.label + ': ' + S(c.raw, 2) } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => 'S/' + v.toLocaleString('es-PE') }, grid: { color: 'rgba(0,0,0,.05)' } }, x: { grid: { display: false } } } } });
+
+  // Tabla por canal
+  const pcn = porCanal();
+  document.getElementById('tbl-canales').innerHTML = pcn.map(c => `<tr>
+      <td><span class="dot" style="background:${colorDe(c.canal)}"></span><strong>${c.canal === SIN_CANAL ? 'Sin canal (marca)' : esc(c.canal)}</strong></td>
+      <td>${esc(vendedorDe(c.canal))}</td>
+      <td>${fmt(c.ventas)}</td><td>${S(c.fact)}</td><td>${c.gasto ? S(c.gasto, 2) : '—'}</td><td>${c.msj ? fmt(c.msj) : '—'}</td>
+      <td>${roasPill(c.roas)}</td><td>${c.cpv !== null ? S(c.cpv, 2) : '—'}</td><td>${c.cierre !== null ? pct(c.cierre, 2) : '—'}</td><td>${esc(c.ultima) || '—'}</td>
+    </tr>`).join('') + `<tr class="total-row"><td>TOTAL</td><td></td><td>${fmt(t.ventas)}</td><td>${S(t.fact)}</td><td>${S(t.gasto, 2)}</td><td>${fmt(t.msj)}</td><td>${t.roas !== null ? fmt(t.roas, 2) + 'x' : '—'}</td><td>${t.cpv !== null ? S(t.cpv, 2) : '—'}</td><td>${t.cierre !== null ? pct(t.cierre, 2) : '—'}</td><td></td></tr>`;
+}
+
+// ══════════════════ POR CANAL ══════════════════
+function renderCanal() {
+  const sc = document.getElementById('sel-canal').value, sp = document.getElementById('sel-producto').value;
+  let rows = D.ventas;
+  if (sc !== 'todos') rows = rows.filter(v => v.canal === sc);
+  if (sp !== 'todos') rows = rows.filter(v => v.producto === sp);
+  const total = rows.reduce((s, v) => s + v.monto, 0);
+  let gasto = null;
+  if (sp === 'todos') {
+    const ads = sc === 'todos' ? D.ads : D.ads.filter(a => a.canal === sc);
+    gasto = ads.reduce((s, a) => s + a.gasto, 0);
+  }
+  document.getElementById('canal-label').textContent = 'Resumen — ' + (sc === 'todos' ? 'Todos los canales' : etiquetaCanal(sc)) + (sp !== 'todos' ? ' · ' + sp : '');
+  document.getElementById('canal-kpi').innerHTML = [
+    { l: 'Ventas', v: fmt(rows.length) },
+    { l: 'Facturación', v: S(total), acc: true },
+    { l: 'Ticket promedio', v: S(rows.length ? total / rows.length : 0) },
+    { l: 'ROAS', v: gasto ? fmt(total / gasto, 2) + 'x' : '—', s: sp !== 'todos' ? 'Quita el filtro de producto para ver el ROAS' : (gasto ? 'Inversión: ' + S(gasto, 2) : 'Sin gasto registrado') },
+  ].map(kpiHtml).join('');
+
+  dc('canalprod');
+  const bp = {}; rows.forEach(v => { const p = v.producto || 'Sin producto'; bp[p] = (bp[p] || 0) + v.monto; });
+  const pn = Object.keys(bp).sort((a, b) => bp[b] - bp[a]);
+  charts.canalprod = new Chart(document.getElementById('ch-canal-prod'), { type: 'bar',
+    data: { labels: pn, datasets: [{ data: pn.map(p => +bp[p].toFixed(2)), backgroundColor: pn.map((_, i) => PALETA[i % PALETA.length]), borderRadius: 4 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => S(c.raw, 2) } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => 'S/' + v.toLocaleString('es-PE') } }, x: { grid: { display: false } } } } });
+
+  const ord = [...rows].sort((a, b) => (b.fechaD || 0) - (a.fechaD || 0));
+  document.getElementById('tbl-ventas').innerHTML = ord.length ? ord.map(v => `<tr>
+      <td>${esc(v.fecha)}</td><td><span class="dot" style="background:${colorDe(v.canal)}"></span>${esc(v.canal)}</td><td>${esc(v.vendedor)}</td><td>${esc(v.producto)}</td>
+      <td class="ad-name" title="${esc(v.codigo)}">${esc(v.codigo) || '<span class="muted">—</span>'}</td><td style="font-weight:600">${S(v.monto, v.monto % 1 ? 2 : 0)}</td>
+      <td class="col-hide-mobile">${esc(v.medio)}</td><td class="col-hide-tablet muted" style="font-size:11px">${esc(v.obs)}</td></tr>`).join('')
+    : '<tr><td colspan="8" class="empty">No hay ventas con estos filtros.</td></tr>';
+}
+
+// ══════════════════ ANUNCIOS ══════════════════
+function filaAnuncio(a) {
+  const cero = a.estado === 'Prendido' && a.ventas === 0;
+  const ver = a.enlace ? `<a class="ver-link" href="${esc(a.enlace)}" target="_blank" rel="noopener">Ver ↗</a>` : '<span class="muted">—</span>';
+  return `<tr${cero ? ' style="background:rgba(216,90,48,.04)"' : ''}>
+    <td class="ad-name" title="${esc(a.codigo)}">${esc(a.codigo)}${cero ? ' <span title="Prendido sin ventas" style="color:var(--bad)">⚠️</span>' : ''}${!a.registrado ? '<span class="tag-sr" title="Tiene gasto en Meta pero no está en la hoja Anuncios">· sin registrar</span>' : ''}</td>
+    <td class="col-hide-mobile" style="font-size:11px">${esc(a.cuenta) || '—'}</td>
+    <td class="col-hide-tablet">${esc(a.producto) || '—'}</td>
+    <td class="col-hide-tablet">${esc(a.formato) || '—'}</td>
+    <td class="col-hide-mobile"><span class="dot" style="background:${colorDe(a.canal)}"></span>${esc(a.canal)}</td>
+    <td>${a.ventas ? '<strong>' + fmt(a.ventas) + '</strong>' : '<span class="muted">0</span>'}</td>
+    <td>${a.ingresos ? S(a.ingresos) : '—'}</td>
+    <td>${a.gasto ? S(a.gasto, 2) : '—'}</td>
+    <td class="col-hide-mobile">${a.msj ? fmt(a.msj) : '—'}</td>
+    <td>${a.gasto && a.msj ? S(a.gasto / a.msj, 2) : '—'}</td>
+    <td>${roasPill(a.roas)}</td>
+    <td class="col-hide-tablet">${a.gasto && a.ventas ? S(a.gasto / a.ventas, 2) : '—'}</td>
+    <td class="col-hide-tablet">${hookTxt(a.hook)}</td>
+    <td class="col-hide-tablet" style="font-size:11px">${esc(a.ultima) || '—'}</td>
+    <td class="col-hide-mobile"><span class="${a.estado === 'Prendido' ? 'estado-on' : 'estado-off'}">${a.estado === 'Prendido' ? '● Activo' : '○ Pausado'}</span></td>
+    <td>${ver}</td></tr>`;
+}
+function renderAnuncios() {
+  const se = document.getElementById('sel-estado').value, sp = document.getElementById('sel-prod-anuncio').value,
+        sc = document.getElementById('sel-canal-anuncio').value, sq = document.getElementById('sel-cuenta-anuncio').value;
+  let rows = D.ads;
+  if (se === 'Prendido' || se === 'Apagado') rows = rows.filter(a => a.estado === se);
+  else if (se === 'prendido_cero') rows = rows.filter(a => a.estado === 'Prendido' && a.ventas === 0);
+  else if (se === 'sin_registrar') rows = rows.filter(a => !a.registrado);
+  if (sp !== 'todos') rows = rows.filter(a => a.producto === sp);
+  if (sc !== 'todos') rows = rows.filter(a => a.canal === sc);
+  if (sq !== 'todos') rows = rows.filter(a => a.cuentas.has(sq));
+
+  const n0 = D.ads.filter(a => a.estado === 'Prendido' && a.ventas === 0).length;
+  const al = document.getElementById('alerta-prendido-cero');
+  al.style.display = n0 ? 'inline-flex' : 'none';
+  al.textContent = `🚨 ${n0} anuncio${n0 > 1 ? 's' : ''} prendido${n0 > 1 ? 's' : ''} sin ventas`;
+
+  rows = [...rows].sort((a, b) => b.ingresos - a.ingresos || b.gasto - a.gasto);
+  document.getElementById('tbl-anuncios').innerHTML = rows.length ? rows.map(filaAnuncio).join('') : '<tr><td colspan="16" class="empty">No hay anuncios con estos filtros.</td></tr>';
+  document.getElementById('anuncios-count').textContent = `${rows.length} anuncio${rows.length !== 1 ? 's' : ''}`;
+}
+
+// ══════════════════ TOP 5 ══════════════════
+function renderTop5() {
+  const wrap = document.getElementById('top5-wrap');
+  const pcn = porCanal();
+  const html = pcn.map(c => {
+    const top = D.ads.filter(a => a.canal === c.canal && a.ventas > 0).sort((a, b) => b.ingresos - a.ingresos).slice(0, 5);
+    const todos = D.ads.filter(a => a.canal === c.canal && (a.ventas || a.gasto || a.registrado));
+    const act = todos.filter(a => a.estado === 'Prendido').length;
+    const filas = top.map(a => `<tr>
+        <td class="ad-name" title="${esc(a.codigo)}">${esc(a.codigo)}</td><td>${esc(a.producto) || '—'}</td><td>${esc(a.formato) || '—'}</td>
+        <td><strong>${fmt(a.ventas)}</strong></td><td>${S(a.ingresos)}</td><td>${a.gasto ? S(a.gasto, 2) : '—'}</td><td>${roasPill(a.roas)}</td>
+        <td>${a.gasto && a.ventas ? S(a.gasto / a.ventas, 2) : '—'}</td><td><span class="pill ticket-pill">${S(a.ingresos / a.ventas)}</span></td>
+        <td style="font-size:11px">${esc(a.ultima) || '—'}</td><td><span class="${a.estado === 'Prendido' ? 'estado-on' : 'estado-off'}">${a.estado === 'Prendido' ? '● Activo' : '○ Pausado'}</span></td>
+        <td>${a.enlace ? `<a class="ver-link" href="${esc(a.enlace)}" target="_blank" rel="noopener">Ver ↗</a>` : '<span class="muted">—</span>'}</td></tr>`).join('');
+    return `<div class="table-card">
+      <h3><span class="dot" style="background:${colorDe(c.canal)}"></span>${esc(etiquetaCanal(c.canal))}</h3>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;margin:2px 0 14px;padding:10px 12px;background:var(--g100);border-radius:8px;font-size:12px">
+        <div><span class="muted">Anuncios:</span> <strong>${todos.length}</strong> <span style="color:var(--good)">(${act} activos</span> · <span class="muted">${todos.length - act} pausados)</span></div>
+        <div><span class="muted">Inversión:</span> <strong>${S(c.gasto, 2)}</strong></div>
+        <div><span class="muted">Ventas:</span> <strong>${fmt(c.ventas)}</strong></div>
+        <div><span class="muted">Facturación:</span> <strong>${S(c.fact)}</strong></div>
+        <div><span class="muted">ROAS del canal:</span> ${roasPill(c.roas)}</div>
+      </div>
+      ${top.length ? `<table><thead><tr><th>Anuncio</th><th>Producto</th><th>Formato</th><th>Ventas</th><th>Ingresos</th><th>Gasto</th><th>ROAS</th><th>Costo/venta</th><th>Ticket</th><th>Última venta</th><th>Estado</th><th>Ver</th></tr></thead><tbody>${filas}</tbody></table>`
+        : '<div class="empty">Este canal aún no tiene anuncios con ventas.</div>'}
+    </div>`;
+  }).join('');
+  wrap.innerHTML = html || '<div class="empty">Aún no hay datos.</div>';
+}
+
+// ══════════════════ RESUMEN DEL MES ══════════════════
+function diasDelPeriodo() {
+  const ini = new Date(PERIODO.inicio + 'T00:00:00'), fin = new Date(PERIODO.fin + 'T00:00:00');
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const total = Math.round((fin - ini) / 864e5) + 1;
+  const corte = hoy > fin ? fin : (hoy < ini ? ini : hoy);
+  return { total, transcurridos: Math.min(total, Math.round((corte - ini) / 864e5) + 1), cerrado: hoy > fin };
+}
+function renderResumen() {
+  const t = totales(), d = diasDelPeriodo();
+  const factDia = t.fact / d.transcurridos, gastoDia = t.gasto / d.transcurridos;
+  let html = `<div class="section-label">Diciembre 2026 · ${d.cerrado ? 'mes cerrado' : `día ${d.transcurridos} de ${d.total}`}</div>
+    <div class="note">Primer mes medido con este dashboard: todavía no hay mes anterior para comparar. Desde enero se podrá comparar contra diciembre.</div>`;
+  html += '<div class="kpi-grid">' + [
+    { l: 'Inversión total', v: S(t.gasto, 2), acc: true },
+    { l: 'Facturación', v: S(t.fact), acc: true },
+    { l: 'ROAS', v: t.roas !== null ? fmt(t.roas, 2) + 'x' : '—', acc: true, color: roasColor(t.roas), s: 'Meta: ' + fmt(ROAS_META, 1) + 'x' },
+    { l: 'Ventas', v: fmt(t.ventas), acc: true },
+    { l: 'Mensajes', v: fmt(t.msj) },
+    { l: 'Costo por mensaje', v: t.cpm !== null ? S(t.cpm, 2) : '—' },
+    { l: 'Costo por venta', v: t.cpv !== null ? S(t.cpv, 2) : '—' },
+    { l: 'Tasa de cierre', v: t.cierre !== null ? pct(t.cierre, 2) : '—' },
+  ].map(kpiHtml).join('') + '</div>';
+
+  if (!d.cerrado) {
+    html += `<div class="section-label">Ritmo del mes</div><div class="kpi-grid">` + [
+      { l: 'Inversión promedio / día', v: S(gastoDia, 2) },
+      { l: 'Facturación promedio / día', v: S(factDia) },
+      { l: 'Inversión al cierre (si sigue igual)', v: S(gastoDia * d.total, 0), s: 'proyección lineal a 31 días' },
+      { l: 'Facturación al cierre (si sigue igual)', v: S(factDia * d.total, 0), s: 'proyección lineal a 31 días' },
+    ].map(kpiHtml).join('') + '</div>';
+  }
+
+  const pc = porCuenta();
+  html += `<div class="section-label">Por cuenta publicitaria</div><div class="table-card"><table><thead><tr><th>Cuenta</th><th>Inversión</th><th>% del total</th><th>Mensajes</th><th>C/MSJ</th><th>Impresiones</th><th>Hook rate</th></tr></thead><tbody>` +
+    pc.map((c, i) => `<tr><td><span class="dot" style="background:${PALETA[i % PALETA.length]}"></span><strong>${esc(c.cuenta)}</strong></td><td>${S(c.gasto, 2)}</td><td>${t.gasto ? pct(c.gasto / t.gasto * 100) : '—'}</td><td>${fmt(c.msj)}</td><td>${c.msj ? S(c.gasto / c.msj, 2) : '—'}</td><td>${fmt(c.imp)}</td><td>${hookTxt(c.imp ? c.v3s / c.imp * 100 : 0)}</td></tr>`).join('') +
+    `<tr class="total-row"><td>TOTAL</td><td>${S(t.gasto, 2)}</td><td>100%</td><td>${fmt(t.msj)}</td><td>${t.cpm !== null ? S(t.cpm, 2) : '—'}</td><td>${fmt(t.imp)}</td><td>${t.hook ? pct(t.hook) : '—'}</td></tr></tbody></table></div>`;
+
+  const pcn = porCanal();
+  html += `<div class="section-label">Detalle por canal</div><div class="table-card"><table><thead><tr><th>Canal</th><th>Inversión</th><th>Mensajes</th><th>C/MSJ</th><th>Ventas</th><th>Facturación</th><th>ROAS</th><th>Tasa de cierre</th><th>Costo/venta</th><th>Ticket</th></tr></thead><tbody>` +
+    pcn.map(c => `<tr><td><span class="dot" style="background:${colorDe(c.canal)}"></span><strong>${esc(etiquetaCanal(c.canal))}</strong></td><td>${S(c.gasto, 2)}</td><td>${fmt(c.msj)}</td><td>${c.cpm !== null ? S(c.cpm, 2) : '—'}</td><td>${fmt(c.ventas)}</td><td>${S(c.fact)}</td><td>${roasPill(c.roas)}</td><td>${c.cierre !== null ? pct(c.cierre, 2) : '—'}</td><td>${c.cpv !== null ? S(c.cpv, 2) : '—'}</td><td>${S(c.ticket)}</td></tr>`).join('') +
+    `</tbody></table></div>`;
+  document.getElementById('resumen-content').innerHTML = html;
+}
+
+// ══════════════════ PROYECCIÓN ══════════════════
+function renderProyeccion() {
+  const dConv = parseFloat(document.getElementById('proj-conv').value) || 0;
+  const dCpm = parseFloat(document.getElementById('proj-cpm').value) || 0;
+  document.getElementById('proj-conv-out').textContent = '+' + dConv.toFixed(2) + ' pp';
+  document.getElementById('proj-cpm-out').textContent = '-S/ ' + dCpm.toFixed(2);
+  const base = porCanal().filter(c => c.gasto > 0 && c.msj > 0);
+  const wrap = document.getElementById('proyeccion-content');
+  if (!base.length) { wrap.innerHTML = '<div class="empty">La proyección necesita gasto y mensajes de Meta. Aparecerá cuando "Gasto Auto" tenga datos.</div>'; return; }
+  const proj = base.map(c => {
+    const cpmB = c.gasto / c.msj, conv = c.cierre || 0;
+    const nCpm = Math.max(0.3, cpmB - dCpm), nMsj = Math.floor(c.gasto / nCpm);
+    const nVentas = Math.round(nMsj * (conv + dConv) / 100), nFact = nVentas * c.ticket;
+    return { c, cpmB, conv, nCpm, nMsj, nVentas, nFact, nRoas: c.gasto ? nFact / c.gasto : 0 };
+  });
+  const sum = f => proj.reduce((s, p) => s + f(p), 0);
+  const inv = sum(p => p.c.gasto);
+  let html = '<div class="kpi-grid">' + [
+    { l: 'Ventas proyectadas', v: fmt(sum(p => p.nVentas)), s: 'Actual: ' + fmt(sum(p => p.c.ventas)) },
+    { l: 'Facturación proyectada', v: S(sum(p => p.nFact)), acc: true, s: 'Actual: ' + S(sum(p => p.c.fact)) },
+    { l: 'ROAS proyectado', v: fmt(sum(p => p.nFact) / inv, 2) + 'x', s: 'Actual: ' + fmt(sum(p => p.c.fact) / inv, 2) + 'x' },
+    { l: 'Mensajes proyectados', v: fmt(sum(p => p.nMsj)), s: 'Actual: ' + fmt(sum(p => p.c.msj)) },
+  ].map(kpiHtml).join('') + '</div>';
+  html += '<div class="note">Misma inversión, con el costo por mensaje y la tasa de cierre ajustados. El ticket se mantiene igual al actual de cada canal.</div>';
+  const up = (n, b, inv) => { const d = n - b; if (Math.abs(d) < 0.005) return ''; const g = inv ? d < 0 : d > 0; return ` <span style="color:${g ? 'var(--good)' : 'var(--bad)'};font-weight:700">${d > 0 ? '▲' : '▼'}</span>`; };
+  html += `<div class="table-card"><table><thead><tr><th>Canal</th><th>Mensajes act / proy</th><th>Cierre act / proy</th><th>Ventas act / proy</th><th>Facturación act / proy</th><th>ROAS act / proy</th><th>C/MSJ act / proy</th></tr></thead><tbody>` +
+    proj.map(p => `<tr><td><span class="dot" style="background:${colorDe(p.c.canal)}"></span><strong>${esc(etiquetaCanal(p.c.canal))}</strong></td>
+      <td>${fmt(p.c.msj)} / ${fmt(p.nMsj)}${up(p.nMsj, p.c.msj)}</td>
+      <td>${pct(p.conv, 2)} / ${pct(p.conv + dConv, 2)}${up(p.conv + dConv, p.conv)}</td>
+      <td>${fmt(p.c.ventas)} / ${fmt(p.nVentas)}${up(p.nVentas, p.c.ventas)}</td>
+      <td>${S(p.c.fact)} / ${S(p.nFact)}${up(p.nFact, p.c.fact)}</td>
+      <td>${fmt(p.c.roas || 0, 2)}x / ${fmt(p.nRoas, 2)}x${up(p.nRoas, p.c.roas || 0)}</td>
+      <td>${S(p.cpmB, 2)} / ${S(p.nCpm, 2)}${up(p.nCpm, p.cpmB, true)}</td></tr>`).join('') + '</tbody></table></div>';
+  wrap.innerHTML = html;
+}
+
+// ══════════════════ PRESUPUESTO ══════════════════
+function objetivoPill(o) {
+  o = String(o || '').toUpperCase();
+  const p = (t, bg, fg) => ` <span class="pill" style="margin-left:6px;font-size:10px;background:${bg};color:${fg}">${t}</span>`;
+  if (o.includes('SALES') || o.includes('CONVERSIONS')) return p('VENTAS', '#ECFCCB', '#3F6212');
+  if (o.includes('ENGAGEMENT') || o.includes('MESSAGES')) return p('MENSAJES', '#DCFCE7', '#166534');
+  if (o.includes('LEADS')) return p('LEADS', '#E0F2FE', '#075985');
+  if (o.includes('AWARENESS') || o.includes('REACH')) return p('ALCANCE', '#F3F4F6', '#4B5563');
+  return '';
+}
+function renderPresupuesto() {
+  const wrap = document.getElementById('presupuesto-content');
+  const rows = D.ppto.filter(r => r.diario > 0 || r.total > 0);
+  if (!rows.length) { wrap.innerHTML = '<div class="empty">Sin campañas activas con presupuesto en "Presupuesto Auto".</div>'; return; }
+  const diario = rows.reduce((s, r) => s + r.diario, 0);
+  let html = '<div class="kpi-grid">' + [
+    { l: 'Presupuesto diario total', v: S(diario, 2), acc: true },
+    { l: 'Al mes (x 31 días)', v: S(diario * 31, 0), s: 'solo presupuestos diarios' },
+    { l: 'Campañas activas', v: fmt(rows.length) },
+    { l: 'Cuentas con campañas', v: fmt(new Set(rows.map(r => r.cuenta)).size) },
+  ].map(kpiHtml).join('') + '</div>';
+  if (D.notaPpto) html += `<div class="note" style="text-align:right">${esc(D.notaPpto)}</div>`;
+  const porC = {}; rows.forEach(r => (porC[r.cuenta] = porC[r.cuenta] || []).push(r));
+  Object.keys(porC).sort().forEach((cuenta, i) => {
+    const list = porC[cuenta].sort((a, b) => b.diario - a.diario);
+    const tot = list.reduce((s, r) => s + r.diario, 0);
+    html += `<div class="table-card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+      <h3 style="margin:0"><span class="dot" style="background:${PALETA[CUENTAS_META.indexOf(cuenta) >= 0 ? CUENTAS_META.indexOf(cuenta) : i]}"></span>${esc(cuenta)}</h3>
+      <div style="font-size:13px;font-weight:700;color:var(--acc-dark)">${S(tot, 2)} / día <span class="muted" style="font-weight:500;font-size:12px">· ${list.length} campaña${list.length !== 1 ? 's' : ''}</span></div></div>
+      <table><thead><tr><th>Campaña</th><th>Canal</th><th>Tipo</th><th style="text-align:right">S/ / día</th><th style="text-align:right" class="col-hide-mobile">Total</th><th style="text-align:right" class="col-hide-mobile">Restante</th></tr></thead><tbody>` +
+      list.map(r => `<tr><td>${esc(r.campana)}${objetivoPill(r.objetivo)}</td><td><span class="dot" style="background:${colorDe(r.canal)}"></span>${esc(r.canal)}</td><td class="muted">${esc(r.tipo)}</td>
+        <td style="text-align:right;font-weight:700;color:var(--good)">${r.diario ? S(r.diario, 2) : '—'}</td><td style="text-align:right" class="col-hide-mobile">${r.total ? S(r.total, 2) : '—'}</td><td style="text-align:right" class="col-hide-mobile">${r.restante ? S(r.restante, 2) : '—'}</td></tr>`).join('') +
+      '</tbody></table></div>';
+  });
+  wrap.innerHTML = html;
+}
+
+// ══════════════════ INICIO ══════════════════
+cargar(false);
+</script>
+</body>
+</html>
